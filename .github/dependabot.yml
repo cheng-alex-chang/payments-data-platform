@@ -24,6 +24,11 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    ignore:
+      # The deployed Spark 3.5 jobs use an Iceberg runtime built for Scala 2.12.
+      # Spark 4 uses Scala 2.13 and needs a coordinated runtime upgrade.
+      - dependency-name: pyspark
+        update-types: ["version-update:semver-major"]
     groups:
       # Test and lint tooling. Kept separate from runtime so a flaky tooling bump cannot
       # sit in front of a runtime security patch.

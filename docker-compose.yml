@@ -104,7 +104,8 @@ services:
   # docs/migration-storage-catalog.md. Ports match the Kubernetes Service so the same endpoint
   # value works in both runtimes.
   minio:
-    image: minio/minio:RELEASE.2025-09-07T16-13-09Z
+    build: config/minio
+    image: local/payments-minio:2025-09-07
     container_name: dp-minio
     hostname: minio
     restart: unless-stopped

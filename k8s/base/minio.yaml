@@ -48,9 +48,22 @@ spec:
         app.kubernetes.io/name: minio
         app.kubernetes.io/component: storage
     spec:
+      securityContext:
+        runAsUser: 0
+      initContainers:
+        - name: install-minio
+          image: curlimages/curl:8.20.0
+          command: ["/bin/sh", "/install/install.sh", "/opt/minio/minio"]
+          volumeMounts:
+            - name: minio-install
+              mountPath: /install
+              readOnly: true
+            - name: minio-bin
+              mountPath: /opt/minio
       containers:
         - name: minio
-          image: minio/minio:RELEASE.2025-09-07T16-13-09Z
+          image: curlimages/curl:8.20.0
+          command: ["/opt/minio/minio"]
           args:
             - server
             - /data
@@ -96,9 +109,17 @@ spec:
             initialDelaySeconds: 20
             periodSeconds: 20
           volumeMounts:
+            - name: minio-bin
+              mountPath: /opt/minio
+              readOnly: true
             - name: minio-data
               mountPath: /data
       volumes:
+        - name: minio-install
+          configMap:
+            name: minio-install
+        - name: minio-bin
+          emptyDir: {}
         - name: minio-data
           persistentVolumeClaim:
             claimName: minio-data
