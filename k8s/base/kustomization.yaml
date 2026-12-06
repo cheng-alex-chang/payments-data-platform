@@ -30,6 +30,10 @@ generatorOptions:
     app.kubernetes.io/part-of: local-cdc-data-platform
 
 configMapGenerator:
+  - name: minio-install
+    namespace: data-pipeline
+    files:
+      - install.sh=../../config/minio/install.sh
   - name: trino-etc
     namespace: data-pipeline
     files:

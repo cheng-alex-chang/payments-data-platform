@@ -262,9 +262,8 @@ jobs:
           if-no-files-found: error
 
   # Proves the CDC chain actually moves data, rather than inferring it from manifests.
-  # Runs in PARALLEL with build: none of the three images this repo builds take part in
-  # the chain, so making it wait on them would add minutes for nothing. It also runs on
-  # fork PRs for the same reason -- it needs no registry and no secrets.
+  # Runs in parallel with build. Compose builds the Spark and MinIO images locally,
+  # so this check also works on fork PRs without access to publish images.
   cdc-integration:
     needs: coverage-gate
     runs-on: ubuntu-latest
@@ -397,7 +396,7 @@ jobs:
         with:
           python-version: "3.11"
 
-      - run: pip install dbt-snowflake==1.11.6
+      - run: pip install -r requirements-snowflake.txt
 
       - run: dbt parse --project-dir snowflake_etl/dbt --profiles-dir snowflake_etl/dbt
 
